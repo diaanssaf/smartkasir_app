@@ -32,6 +32,11 @@ class _KelolaKaryawanPageState extends State<KelolaKaryawanPage> {
   Future<void> _pilihSebagaiKasirAktif(Karyawan k) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('active_cashier_name', k.namaKaryawan);
+    await prefs.setString('nama_kasir_aktif', k.namaKaryawan);
+    if (k.id != null) {
+      await prefs.setInt('active_cashier_id', k.id!);
+      await prefs.setInt('id_kasir_aktif', k.id!);
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
