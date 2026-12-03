@@ -1,4 +1,3 @@
-// Layar Transaksi Kasir POS (Point of Sale) & Keranjang Belanja Dinamis SmartKasir
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,10 +16,9 @@ class TransaksiPosPage extends StatefulWidget {
 }
 
 class _TransaksiPosPageState extends State<TransaksiPosPage> {
-  // Format mata uang Rupiah
   final _currency = NumberFormat.currency(
     locale: 'id_ID',
-    symbol: 'Rp ',
+    symbol: 'Rp',
     decimalDigits: 0,
   );
 
@@ -42,7 +40,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
   // State Keranjang Belanja Dinamis (In-Memory Cart State)
   final Map<int, CartItem> _cart = {};
 
-  // Perhitungan Akumulasi Keranjang
   int get _totalItemCart =>
       _cart.values.fold(0, (sum, item) => sum + item.kuantiti);
   double get _totalBelanjaCart =>
@@ -61,36 +58,32 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
     super.dispose();
   }
 
-  // Memuat data kasir aktif dari SharedPreferences dan daftar pelanggan dari SQLite
   Future<void> _muatSesiKasirDanPelanggan() async {
     final prefs = await SharedPreferences.getInstance();
     final pelangganList = await DatabaseHelper.instance.getAllPelanggan();
     if (!mounted) return;
     setState(() {
-      _activeCashierId =
-          prefs.getInt('id_kasir_aktif') ?? prefs.getInt('active_cashier_id') ?? 1;
-      _activeCashierName =
-          prefs.getString('nama_kasir_aktif') ??
+      _activeCashierId = prefs.getInt('id_kasir_aktif') ??
+          prefs.getInt('active_cashier_id') ??
+          1;
+      _activeCashierName = prefs.getString('nama_kasir_aktif') ??
           prefs.getString('active_cashier_name') ??
           'Ahmad Kasir';
       _daftarPelanggan = pelangganList;
     });
   }
 
-  // Memuat katalog produk dari basis data SQLite
   void _muatKatalogProduk() {
     setState(() {
       if (_keywordPencarian.isNotEmpty) {
         _produkFuture = DatabaseHelper.instance.searchProduk(_keywordPencarian);
       } else {
-        _produkFuture = DatabaseHelper.instance.getProdukByKategori(
-          _kategoriList[_kategoriTerpilih],
-        );
+        _produkFuture = DatabaseHelper.instance
+            .getProdukByKategori(_kategoriList[_kategoriTerpilih]);
       }
     });
   }
 
-  // Menambahkan produk ke dalam keranjang
   void _tambahKeCart(Produk produk) {
     if (produk.stok <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -123,7 +116,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
     });
   }
 
-  // Mengurangi kuantiti atau menghapus item dari keranjang
   void _kurangiDariCart(int idProduk) {
     setState(() {
       if (_cart.containsKey(idProduk)) {
@@ -137,14 +129,12 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
     });
   }
 
-  // Menghapus item tertentu dari keranjang
   void _hapusItemCart(int idProduk) {
     setState(() {
       _cart.remove(idProduk);
     });
   }
 
-  // Mengosongkan keranjang belanja
   void _resetCart() {
     setState(() {
       _cart.clear();
@@ -205,7 +195,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
             color: Colors.white,
             child: Row(
               children: [
-                // Info Kasir Aktif
                 Expanded(
                   child: Row(
                     children: [
@@ -226,10 +215,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                           children: [
                             const Text(
                               'Kasir Bertugas:',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: Colors.grey,
-                              ),
+                              style:
+                                  TextStyle(fontSize: 10, color: Colors.grey),
                             ),
                             Text(
                               _activeCashierName,
@@ -248,7 +235,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                // Dropdown Pilihan Pelanggan CRM
                 Expanded(
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -366,8 +352,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                           _kategoriTerpilih = index;
                           _searchController.clear();
                           _keywordPencarian = '';
-                          _muatKatalogProduk();
                         });
+                        _muatKatalogProduk();
                       }
                     },
                   ),
@@ -375,6 +361,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
               },
             ),
           ),
+
           const SizedBox(height: 8),
 
           // 4. GRID KATALOG PRODUK DARI SQLITE
@@ -434,7 +421,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  // Badge Kategori
                                   Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 6,
@@ -453,7 +439,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                       ),
                                     ),
                                   ),
-                                  // Badge Jumlah di Keranjang
                                   if (inCartQty > 0)
                                     CircleAvatar(
                                       radius: 11,
@@ -470,7 +455,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                 ],
                               ),
                               const SizedBox(height: 8),
-                              // Nama Produk
                               Text(
                                 p.nama,
                                 style: const TextStyle(
@@ -481,7 +465,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const Spacer(),
-                              // Harga Jual
                               Text(
                                 _currency.format(p.hargaJual),
                                 style: const TextStyle(
@@ -491,7 +474,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              // Indikator Stok
                               Row(
                                 children: [
                                   Icon(
@@ -552,7 +534,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
               ),
               child: Row(
                 children: [
-                  // Info Total Kuantiti & Tagihan
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -560,10 +541,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       children: [
                         Text(
                           '$_totalItemCart item dipilih',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Colors.grey,
-                          ),
+                          style:
+                              const TextStyle(fontSize: 11, color: Colors.grey),
                         ),
                         Text(
                           _currency.format(_totalBelanjaCart),
@@ -576,7 +555,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       ],
                     ),
                   ),
-                  // Tombol Buka Lembar Keranjang Belanja
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1E3A8A),
@@ -602,7 +580,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
     );
   }
 
-  // Menampilkan Bottom Sheet Rincian Keranjang Belanja & Form Pembayaran
   void _tampilkanLembarKeranjang() {
     showModalBottomSheet(
       context: context,
@@ -629,7 +606,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Header Lembar Keranjang
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -656,14 +632,11 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       ],
                     ),
                     const Divider(),
-
-                    // Daftar Item Belanja di Keranjang
                     Flexible(
                       child: ListView.separated(
                         shrinkWrap: true,
                         itemCount: _cart.values.length,
-                        separatorBuilder: (context, index) =>
-                            const Divider(height: 1),
+                        separatorBuilder: (_, __) => const Divider(height: 1),
                         itemBuilder: (context, index) {
                           final item = _cart.values.elementAt(index);
                           return Padding(
@@ -700,7 +673,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                     ],
                                   ),
                                 ),
-                                // Tombol Tambah / Kurang / Hapus
                                 Row(
                                   children: [
                                     IconButton(
@@ -760,8 +732,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       ),
                     ),
                     const Divider(),
-
-                    // Ringkasan Total Belanja
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -783,8 +753,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       ],
                     ),
                     const SizedBox(height: 12),
-
-                    // Tombol Lanjut ke Dialog Pembayaran
                     SizedBox(
                       width: double.infinity,
                       height: 48,
@@ -820,7 +788,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
     );
   }
 
-  // Menampilkan Dialog Pembayaran Kasir (Hitung Uang Bayar & Kembalian)
   void _tampilkanDialogPembayaran() {
     final bayarController = TextEditingController();
     double nominalBayar = 0.0;
@@ -848,7 +815,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Total Tagihan Box
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
@@ -879,8 +845,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       ),
                     ),
                     const SizedBox(height: 12),
-
-                    // Pilihan Metode Bayar
                     Row(
                       children: ['TUNAI', 'QRIS', 'TRANSFER'].map((metode) {
                         final isSel = metodePembayaran == metode;
@@ -915,14 +879,12 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       }).toList(),
                     ),
                     const SizedBox(height: 12),
-
-                    // Input Field Nominal Bayar
                     TextField(
                       controller: bayarController,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         labelText: 'Nominal Uang Diterima',
-                        prefixText: 'Rp ',
+                        prefixText: 'Rp',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -935,8 +897,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       },
                     ),
                     const SizedBox(height: 8),
-
-                    // Tombol Pecahan Cepat
                     Wrap(
                       spacing: 6,
                       children: [
@@ -955,25 +915,23 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                         ),
                         ...[20000, 50000, 100000]
                             .where((n) => n >= _totalBelanjaCart)
-                            .map((nom) {
-                          return ActionChip(
-                            label: Text(
-                              _currency.format(nom),
-                              style: const TextStyle(fontSize: 11),
+                            .map(
+                              (nom) => ActionChip(
+                                label: Text(
+                                  _currency.format(nom),
+                                  style: const TextStyle(fontSize: 11),
+                                ),
+                                onPressed: () {
+                                  setDialogState(() {
+                                    nominalBayar = nom.toDouble();
+                                    bayarController.text = nom.toString();
+                                  });
+                                },
+                              ),
                             ),
-                            onPressed: () {
-                              setDialogState(() {
-                                nominalBayar = nom.toDouble();
-                                bayarController.text = nom.toString();
-                              });
-                            },
-                          );
-                        }),
                       ],
                     ),
                     const Divider(height: 24),
-
-                    // Tampilan Kembalian
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -1029,10 +987,9 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
           },
         );
       },
-    ).whenComplete(bayarController.dispose);
+    );
   }
 
-  // Menyimpan transaksi ke SQLite dan memotong stok otomatis
   Future<void> _eksekusiSimpanTransaksi(
     double nominalBayar,
     double kembali,
@@ -1042,7 +999,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
       final nomorFaktur = await DatabaseHelper.instance.generateNomorFaktur();
       final nowStr = DateTime.now().toIso8601String();
 
-      // Buat objek Transaksi Induk
       final trx = Transaksi(
         nomorFaktur: nomorFaktur,
         tanggalTransaksi: nowStr,
@@ -1056,11 +1012,9 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
         statusTransaksi: 'SELESAI',
       );
 
-      // Buat list Detail Transaksi
       final details = _cart.values.map((item) {
         return DetailTransaksi(
-          idTransaksi:
-              0, // Akan diisi otomatis oleh DatabaseHelper.instance.simpanTransaksi
+          idTransaksi: 0,
           idProduk: item.produk.id!,
           namaProduk: item.produk.nama,
           hargaSatuan: item.produk.hargaJual,
@@ -1069,10 +1023,8 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
         );
       }).toList();
 
-      // Eksekusi ACID Transaction
       await DatabaseHelper.instance.simpanTransaksi(trx, details);
 
-      // Tampilkan Dialog Sukses & Cetak Nota
       if (mounted) {
         showDialog(
           context: context,
@@ -1141,7 +1093,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                 onPressed: () {
                   Navigator.pop(ctx);
                   _resetCart();
-                  _muatKatalogProduk(); // Refresh stok katalog produk
+                  _muatKatalogProduk();
                 },
                 child: const Text(
                   'Transaksi Baru',

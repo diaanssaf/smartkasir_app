@@ -48,7 +48,8 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
   // --- MEMBACA PENGATURAN TOKO DARI SHAREDPREFERENCES & JUMLAH PELANGGAN ---
   Future<void> _muatProfilToko() async {
     final prefs = await SharedPreferences.getInstance();
-    final count = await DatabaseHelper.instance.countPelanggan();
+    final count = await DatabaseHelper.instance.getJumlahPelanggan();
+    if (!mounted) return;
     setState(() {
       _namaTokoController.text =
           prefs.getString('nama_toko') ?? 'SmartKasir Poliban';
@@ -74,8 +75,8 @@ class _ProfilTokoPageState extends State<ProfilTokoPage> {
     await prefs.setString('no_wa', _noWaController.text.trim());
     await prefs.setString('footer_struk', _footerController.text.trim());
 
-    setState(() => _sedangMenyimpan = false);
     if (!mounted) return;
+    setState(() => _sedangMenyimpan = false);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text('Identitas toko berhasil diperbarui!'),

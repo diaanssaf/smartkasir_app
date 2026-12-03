@@ -1,4 +1,3 @@
-// Layar Riwayat Penjualan & Rekapitulasi Omzet Kasir SmartKasir
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -13,16 +12,14 @@ class RiwayatTransaksiPage extends StatefulWidget {
 }
 
 class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
-  // Format mata uang Rupiah
   final _currency = NumberFormat.currency(
     locale: 'id_ID',
-    symbol: 'Rp ',
+    symbol: 'Rp',
     decimalDigits: 0,
   );
 
-  // Future daftar transaksi dan ringkasan omzet
   late Future<List<Transaksi>> _transaksiFuture;
-  late Future<Map<String, dynamic>> _omzetFuture;
+  late Future<Map<String, num>> _omzetFuture;
 
   @override
   void initState() {
@@ -30,7 +27,6 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
     _muatDataRiwayat();
   }
 
-  // Memuat data transaksi dan ringkasan omzet hari ini dari SQLite
   void _muatDataRiwayat() {
     setState(() {
       _transaksiFuture = DatabaseHelper.instance.getAllTransaksi();
@@ -38,7 +34,6 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
     });
   }
 
-  // Membuka modal dialog rincian barang belanjaan pada suatu faktur
   void _tampilkanDetailTransaksi(Transaksi trx) async {
     final details = await DatabaseHelper.instance.getDetailTransaksi(trx.id!);
     if (!mounted) return;
@@ -70,7 +65,6 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Info Metadata Transaksi
                 Text(
                   'Waktu: ${_formatTanggal(trx.tanggalTransaksi)}',
                   style: const TextStyle(fontSize: 12, color: Colors.grey),
@@ -91,8 +85,6 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                   ),
                 ),
                 const Divider(height: 20),
-
-                // Rincian Daftar Barang
                 const Text(
                   'Rincian Belanja:',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
@@ -137,8 +129,6 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                   ),
                 ),
                 const Divider(height: 20),
-
-                // Ringkasan Pembayaran
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -159,10 +149,7 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Nominal Bayar:',
-                      style: TextStyle(fontSize: 12),
-                    ),
+                    const Text('Nominal Bayar:', style: TextStyle(fontSize: 12)),
                     Text(
                       _currency.format(trx.nominalBayar),
                       style: const TextStyle(fontSize: 12),
@@ -197,7 +184,6 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
     );
   }
 
-  // Format string ISO 8601 ke tanggal manusiawi
   String _formatTanggal(String isoString) {
     try {
       final dt = DateTime.parse(isoString);
@@ -231,7 +217,7 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // 1. BANNER RINGKASAN OMZET HARI INI
-              FutureBuilder<Map<String, dynamic>>(
+              FutureBuilder<Map<String, num>>(
                 future: _omzetFuture,
                 builder: (context, snapshot) {
                   final omzet = snapshot.data?['total_omzet'] ?? 0.0;
@@ -269,9 +255,8 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
-                                  DateFormat(
-                                    'dd MMMM yyyy',
-                                  ).format(DateTime.now()),
+                                  DateFormat('dd MMMM yyyy')
+                                      .format(DateTime.now()),
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 10,
@@ -345,6 +330,7 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                   );
                 },
               ),
+
               const SizedBox(height: 20),
 
               // 2. JUDUL DAFTAR TRANSAKSI
@@ -403,8 +389,7 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: daftar.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 10),
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       final trx = daftar[index];
                       return Card(
@@ -495,10 +480,8 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                               ),
                               const Text(
                                 'Lihat Detail >',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.blue,
-                                ),
+                                style:
+                                    TextStyle(fontSize: 10, color: Colors.blue),
                               ),
                             ],
                           ),

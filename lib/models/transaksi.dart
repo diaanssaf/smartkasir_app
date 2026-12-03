@@ -1,31 +1,15 @@
-// Model entitas Transaksi Induk dan Rincian Detail Transaksi SmartKasir
-
-// 1. MODEL TRANSAKSI INDUK (MASTER TRANSACTION)
 class Transaksi {
-  // ID unik transaksi (auto-increment di SQLite)
   final int? id;
-  // Nomor faktur resmi (contoh: INV-20261119-001)
   final String nomorFaktur;
-  // Waktu pencatatan transaksi format standar ISO 8601
   final String tanggalTransaksi;
-  // ID staf kasir yang melayani (Foreign Key ke tabel karyawan)
   final int idKaryawan;
-  // ID member pelanggan yang berbelanja (Foreign Key ke tabel pelanggan, opsional/nullable)
   final int? idPelanggan;
-  // Akumulasi total kuantiti seluruh item barang yang dibeli
   final int totalItem;
-  // Total nominal belanja tagihan akhir (Rp)
   final double totalBelanja;
-  // Nominal uang tunai / pembayaran yang diterima dari konsumen (Rp)
   final double nominalBayar;
-  // Nominal uang kembalian yang dikembalikan kepada konsumen (Rp)
   final double nominalKembali;
-  // Cara pembayaran: 'TUNAI', 'QRIS', atau 'TRANSFER'
   final String metodePembayaran;
-  // Status faktur: 'SELESAI' atau 'BATAL'
   final String statusTransaksi;
-
-  // Nama kasir dan pelanggan untuk kemudahan rendering tampilan riwayat UI (JOIN kueri)
   final String? namaKaryawan;
   final String? namaPelanggan;
 
@@ -45,7 +29,6 @@ class Transaksi {
     this.namaPelanggan,
   });
 
-  // Metode serialisasi: Mengonversi objek Transaksi menjadi Map untuk kueri INSERT SQLite
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -62,7 +45,6 @@ class Transaksi {
     };
   }
 
-  // Metode deserialisasi: Mengonversi Map hasil kueri SELECT SQLite menjadi objek Transaksi
   factory Transaksi.fromMap(Map<String, dynamic> map) {
     return Transaksi(
       id: map['id'] as int?,
@@ -82,21 +64,13 @@ class Transaksi {
   }
 }
 
-// 2. MODEL DETAIL TRANSAKSI (TRANSACTION ITEM DETAILS)
 class DetailTransaksi {
-  // ID unik baris rincian (auto-increment)
   final int? id;
-  // ID transaksi induk pemilik rincian ini (Foreign Key ke tabel transaksi)
   final int idTransaksi;
-  // ID produk yang dibeli (Foreign Key ke tabel produk)
   final int idProduk;
-  // Nama produk snapshot saat transaksi terjadi
   final String namaProduk;
-  // Harga satuan snapshot saat transaksi terjadi
   final double hargaSatuan;
-  // Kuantitas barang yang dibeli
   final int jumlahQty;
-  // Subtotal baris (hargaSatuan * jumlahQty)
   final double subtotal;
 
   const DetailTransaksi({
@@ -109,7 +83,6 @@ class DetailTransaksi {
     required this.subtotal,
   });
 
-  // Serialisasi rincian ke Map SQLite
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -122,7 +95,6 @@ class DetailTransaksi {
     };
   }
 
-  // Deserialisasi baris SQLite ke objek DetailTransaksi
   factory DetailTransaksi.fromMap(Map<String, dynamic> map) {
     return DetailTransaksi(
       id: map['id'] as int?,
