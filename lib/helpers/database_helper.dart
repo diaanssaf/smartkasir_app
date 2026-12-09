@@ -355,7 +355,7 @@ class DatabaseHelper {
     return result.map((json) => DetailTransaksi.fromMap(json)).toList();
   }
 
-  Future<Map<String, num>> getRingkasanOmzetHariIni() async {
+  Future<Map<String, dynamic>> getRingkasanOmzetHariIni() async {
     final db = await instance.database;
     final now = DateTime.now();
     final todayPrefix =
@@ -396,6 +396,25 @@ class DatabaseHelper {
     final count = (result[0]['count_today'] as int? ?? 0) + 1;
     final counterStr = count.toString().padLeft(3, '0');
     return 'INV-$dateCode-$counterStr';
+  }
+
+  // [BARU MINGGU 15]: Kueri agregasi analitik Top Produk Terlaris dari tabel detail_transaksi
+  Future<List<Map<String, dynamic>>> getTopProdukTerlaris({
+    int limit = 5,
+  }) async {
+    final db = await instance.database;
+    final result = await db.rawQuery('''
+      SELECT
+        id_produk,
+        nama_produk,
+        COALESCE(SUM(jumlah_qty), 0) AS total_qty,
+        COALESCE(SUM(subtotal), 0) AS total_omzet
+      FROM detail_transaksi
+      GROUP BY id_produk, nama_produk
+      ORDER BY total_qty DESC, total_omzet DESC
+      LIMIT ?
+    ''', [limit]);
+    return result;
   }
 
   // ===========================================================================
@@ -500,7 +519,8 @@ class DatabaseHelper {
     final db = await instance.database;
     final result = await db.query(
       'pelanggan',
-      where: 'nama_pelanggan LIKE ? OR nomor_wa LIKE ? OR kode_pelanggan LIKE ?',
+      where:
+          'nama_pelanggan LIKE ? OR nomor_wa LIKE ? OR kode_pelanggan LIKE ?',
       whereArgs: ['%$keyword%', '%$keyword%', '%$keyword%'],
       orderBy: 'id DESC',
     );
